@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All-Video &amp; Audio Downloader</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #334155;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    input[type="url"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .url-row { flex-wrap: wrap; }
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .meta {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--error); }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #60a5fa;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .download-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>All-Video &amp; Audio Downloader</h1>
+    <p class="subtitle">Paste a public video URL, fetch resolutions, and download video or MP3 audio.</p>
+
+    <label for="urlInput">Media URL</label>
+    <div class="url-row">
+      <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=... or video URL" />
+      <button id="pasteBtn" type="button" class="btn-secondary">Paste</button>
+      <button id="fetchBtn" type="button" class="btn-secondary">Fetch Formats</button>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="modeSelect">Download Mode</label>
+        <select id="modeSelect">
+          <option value="video" selected>Video (MP4)</option>
+          <option value="audio">Audio Only (MP3)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="resSelect">Resolution</label>
+        <select id="resSelect">
+          <option value="best" selected>Best Available</option>
+          <option value="2160">2160p (4K)</option>
+          <option value="1440">1440p (2K)</option>
+          <option value="1080">1080p</option>
+          <option value="720">720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="downloadBtn" type="button" class="btn-primary">Start Download</button>
+
+    <div id="titleBox" class="meta"></div>
+
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div id="statusBox" class="status">Ready.</div>
+    <div id="fileLinkBox"></div>
+  </main>
+
+  <script>
+    const urlInput = document.getElementById("urlInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const modeSelect = document.getElementById("modeSelect");
+    const resSelect = document.getElementById("resSelect");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const titleBox = document.getElementById("titleBox");
+    const progressBar = document.getElementById("progressBar");
+    const statusBox = document.getElementById("statusBox");
+    const fileLinkBox = document.getElementById("fileLinkBox");
+
+    let pollTimer = null;
+
+    function setStatus(msg, type = "") {
+      statusBox.textContent = msg;
+      statusBox.className = `status ${type}`.trim();
+    }
+
+    modeSelect.addEventListener("change", () => {
+      resSelect.disabled = modeSelect.value === "audio";
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) urlInput.value = text.trim();
+      } catch {
+        setStatus("Clipboard blocked by browser. Paste manually with Ctrl+V / Cmd+V.", "err");
+      }
+    });
+
+    fetchBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        setStatus("Please enter a URL first.", "err");
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      downloadBtn.disabled = true;
+      setStatus("Fetching available video resolutions...");
+      fileLinkBox.innerHTML = "";
+
+      try {
+        const res = await fetch("/api/formats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to fetch formats");
+
+        titleBox.textContent = `Title: ${data.title}`;
+        resSelect.innerHTML = `<option value="best">Best Available</option>`;
+        for (const h of data.heights) {
+          const opt = document.createElement("option");
+          opt.value = String(h);
+          opt.textContent = `${h}p`;
+          resSelect.appendChild(opt);
+        }
+        setStatus(`Found ${data.heights.length} available resolutions.`, "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        fetchBtn.disabled = false;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        setStatus("Please enter a URL first.", "err");
+        return;
+      }
+
+      clearInterval(pollTimer);
+      progressBar.style.width = "0%";
+      fileLinkBox.innerHTML = "";
+      downloadBtn.disabled = true;
+      fetchBtn.disabled = true;
+      setStatus("Starting download job...");
+
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url,
+            mode: modeSelect.value,
+            resolution: resSelect.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start download");
+
+        pollJob(data.job_id);
+      } catch (err) {
+        setStatus(err.message, "err");
+        downloadBtn.disabled = false;
+        fetchBtn.disabled = false;
+      }
+    });
+
+    function pollJob(jobId) {
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/status/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.error || "Status check failed");
+
+          progressBar.style.width = `${job.progress || 0}%`;
+          setStatus(job.message || "Processing...", job.status === "error" ? "err" : job.status === "done" ? "ok" : "");
+
+          if (job.status === "done" || job.status === "error") {
+            clearInterval(pollTimer);
+            downloadBtn.disabled = false;
+            fetchBtn.disabled = false;
+
+            if (job.status === "done" && job.filename) {
+              fileLinkBox.innerHTML = `<a class="download-link" href="/files/${encodeURIComponent(job.filename)}" download>Save "${job.filename}" to your computer</a>`;
+            }
+          }
+        } catch (err) {
+          clearInterval(pollTimer);
+          setStatus(err.message, "err");
+          downloadBtn.disabled = false;
+          fetchBtn.disabled = false;
+        }
+      }, 700);
+    }
+  </script>
+</body>
+</html>
