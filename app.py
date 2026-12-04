@@ -1,5 +1,7 @@
+import base64
 import os
 import shutil
+import tempfile
 import threading
 import time
 import uuid
@@ -17,9 +19,14 @@ DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_CONCURRENT_JOBS = int(os.environ.get("MAX_CONCURRENT_JOBS", "3"))
 FILE_TTL_SECONDS = int(os.environ.get("FILE_TTL_SECONDS", "900"))  # 15 minutes
 
+YTDL_COOKIES_FILE = os.environ.get("YTDL_COOKIES_FILE", "").strip()
+YTDL_COOKIES_B64 = os.environ.get("YTDL_COOKIES_B64", "").strip()
+
 job_semaphore = threading.Semaphore(MAX_CONCURRENT_JOBS)
 jobs: dict[str, dict] = {}
 jobs_lock = threading.Lock()
+_cookie_lock = threading.Lock()
+_temp_cookie_path: str | None = None
 
 
 def is_valid_http_url(url: str) -> bool:
@@ -28,6 +35,39 @@ def is_valid_http_url(url: str) -> bool:
         return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
     except Exception:
         return False
+
+
+def get_cookiefile_path() -> str | None:
+    global _temp_cookie_path
+    if YTDL_COOKIES_FILE and Path(YTDL_COOKIES_FILE).is_file():
+        return YTDL_COOKIES_FILE
+
+    if YTDL_COOKIES_B64:
+        with _cookie_lock:
+            if _temp_cookie_path and Path(_temp_cookie_path).is_file():
+                return _temp_cookie_path
+            try:
+                raw = base64.b64decode(YTDL_COOKIES_B64)
+                fd, path = tempfile.mkstemp(prefix="ytcookies_", suffix=".txt")
+                with os.fdopen(fd, "wb") as f:
+                    f.write(raw)
+                _temp_cookie_path = path
+                return _temp_cookie_path
+            except Exception:
+                return None
+    return None
+
+
+def build_base_ydl_opts() -> dict:
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+    }
+    cookie_path = get_cookiefile_path()
+    if cookie_path:
+        opts["cookiefile"] = cookie_path
+    return opts
 
 
 def cleanup_old_jobs():
@@ -74,11 +114,7 @@ def get_formats():
         return jsonify({"error": "Please provide a valid http or https URL."}), 400
 
     try:
-        ydl_opts = {
-            "quiet": True,
-            "no_warnings": True,
-            "noplaylist": True,
-        }
+        ydl_opts = build_base_ydl_opts()
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
 
@@ -127,14 +163,12 @@ def run_download_job(job_id: str, url: str, mode: str, resolution: str):
                     message="Merging streams / converting format...",
                 )
 
-        ydl_opts = {
+        ydl_opts = build_base_ydl_opts()
+        ydl_opts.update({
             "outtmpl": str(job_folder / "%(title)s.%(ext)s"),
             "progress_hooks": [progress_hook],
-            "noplaylist": True,
-            "quiet": True,
-            "no_warnings": True,
             "restrictfilenames": True,
-        }
+        })
 
         if mode == "audio":
             ydl_opts.update({
