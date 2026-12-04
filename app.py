@@ -164,7 +164,7 @@ def run_download_job(job_id: str, url: str, mode: str, resolution: str):
                     job_id,
                     status="processing",
                     progress=98,
-                    message="Processing media file...",
+                    message="Processing video file...",
                 )
 
         ydl_opts = build_base_ydl_opts()
@@ -214,7 +214,7 @@ def run_download_job(job_id: str, url: str, mode: str, resolution: str):
                 job_id,
                 status="done",
                 progress=100,
-                message="Done! Click Download File below to save.",
+                message="Done! Click Save Video below.",
                 filename=rel_name,
             )
         except Exception as exc:
