@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All-Video &amp; Audio Downloader</title>
+  <title>ReelVault — Instagram Video &amp; Audio Downloader</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #192234;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --border: #334155;
-      --success: #22c55e;
-      --error: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+      --ig-1: #f58529;
+      --ig-2: #dd2a7b;
+      --ig-3: #8134af;
+      --ig-4: #515bd4;
+      --ok: #22c55e;
+      --err: #f87171;
     }
 
     * { box-sizing: border-box; }
@@ -23,197 +26,323 @@
       margin: 0;
       min-height: 100vh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
       color: var(--text);
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(245, 133, 41, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(221, 42, 123, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(129, 52, 175, 0.14), transparent 45%),
+        var(--bg);
+      padding: 28px 18px 44px;
     }
 
-    .card {
-      width: 100%;
-      max-width: 640px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #fce7f3;
+      background: rgba(221, 42, 123, 0.14);
+      border: 1px solid rgba(221, 42, 123, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--ig-1), var(--ig-2), var(--ig-3));
     }
 
     h1 {
-      margin: 0 0 6px;
-      font-size: 1.35rem;
+      margin: 0 0 8px;
+      font-size: clamp(1.65rem, 3.6vw, 2.25rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
     }
 
-    .subtitle {
-      margin: 0 0 20px;
+    .grad-text {
+      background: linear-gradient(90deg, var(--ig-1), var(--ig-2), var(--ig-3), var(--ig-4));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 560px;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      color: #e2e8f0;
+      margin-bottom: 7px;
     }
 
     .url-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     input[type="url"], select {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 13px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #0f172a;
+      background: var(--surface-2);
       color: var(--text);
       font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .grid-2 {
+    input[type="url"]:focus, select:focus {
+      border-color: var(--ig-2);
+      box-shadow: 0 0 0 3px rgba(221, 42, 123, 0.18);
+    }
+
+    .controls-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
-    @media (max-width: 540px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
       .url-row { flex-wrap: wrap; }
     }
 
     button {
-      padding: 10px 16px;
-      border-radius: 8px;
       border: none;
+      border-radius: 10px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
-    .btn-secondary {
-      background: #334155;
+    .btn-ghost {
+      padding: 11px 14px;
+      background: var(--surface-2);
       color: var(--text);
+      border: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      background: #475569;
+    .btn-ghost:hover:not(:disabled) {
+      background: #243049;
     }
 
-    .btn-primary {
+    .btn-ig {
       width: 100%;
-      padding: 12px;
-      background: var(--accent);
-      color: #fff;
+      padding: 13px 18px;
+      color: #ffffff;
       font-size: 1rem;
+      background: linear-gradient(90deg, var(--ig-1), var(--ig-2), var(--ig-3));
+      box-shadow: 0 10px 25px rgba(221, 42, 123, 0.28);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+    .btn-ig:hover:not(:disabled) {
+      filter: brightness(1.07);
     }
 
-    .meta {
-      margin-top: 14px;
+    .panel {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .title-line {
       font-size: 0.9rem;
-      color: var(--muted);
+      font-weight: 600;
+      color: #f1f5f9;
       min-height: 20px;
       word-break: break-word;
     }
 
-    .progress-wrap {
-      margin-top: 12px;
-      height: 10px;
-      background: #0f172a;
+    .progress-track {
+      margin-top: 10px;
+      height: 9px;
       border-radius: 999px;
+      background: #0b101b;
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
-    .progress-bar {
+    .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--ig-1), var(--ig-2), var(--ig-3));
       transition: width 0.2s ease;
     }
 
-    .status {
+    .status-line {
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--muted);
     }
 
-    .status.ok { color: var(--success); }
-    .status.err { color: var(--error); }
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--err); }
 
-    .download-link {
-      display: inline-block;
-      margin-top: 10px;
-      color: #60a5fa;
+    .save-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
     }
 
-    .download-link:hover {
-      text-decoration: underline;
+    .save-btn:hover {
+      background: rgba(34, 197, 94, 0.22);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .features { grid-template-columns: 1fr; }
+    }
+
+    .feature-box {
+      background: rgba(17, 24, 39, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .feature-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+    }
+
+    .feature-box p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <h1>All-Video &amp; Audio Downloader</h1>
-    <p class="subtitle">Paste a public video URL, fetch resolutions, and download video or MP3 audio.</p>
+  <div class="container">
+    <header class="hero">
+      <div class="badge"><span class="badge-dot"></span> Instagram Reels &amp; Video Saver</div>
+      <h1><span class="grad-text">ReelVault</span> Instagram Downloader</h1>
+      <p>Paste a public Instagram Reel or post URL, pick your video quality or MP3 audio, and save directly to your device.</p>
+    </header>
 
-    <label for="urlInput">Media URL</label>
-    <div class="url-row">
-      <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=... or video URL" />
-      <button id="pasteBtn" type="button" class="btn-secondary">Paste</button>
-      <button id="fetchBtn" type="button" class="btn-secondary">Fetch Formats</button>
-    </div>
-
-    <div class="grid-2">
-      <div>
-        <label for="modeSelect">Download Mode</label>
-        <select id="modeSelect">
-          <option value="video" selected>Video (MP4)</option>
-          <option value="audio">Audio Only (MP3)</option>
-        </select>
+    <main class="card">
+      <label for="urlInput">Instagram Post or Reel Link</label>
+      <div class="url-row">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://www.instagram.com/reel/... or /p/..."
+          autocomplete="off"
+        />
+        <button id="pasteBtn" type="button" class="btn-ghost">Paste</button>
+        <button id="fetchBtn" type="button" class="btn-ghost">Get Qualities</button>
       </div>
 
-      <div>
-        <label for="resSelect">Resolution</label>
-        <select id="resSelect">
-          <option value="best" selected>Best Available</option>
-          <option value="2160">2160p (4K)</option>
-          <option value="1440">1440p (2K)</option>
-          <option value="1080">1080p</option>
-          <option value="720">720p</option>
-          <option value="480">480p</option>
-          <option value="360">360p</option>
-        </select>
+      <div class="controls-grid">
+        <div>
+          <label for="modeSelect">Format</label>
+          <select id="modeSelect">
+            <option value="video" selected>Video (MP4)</option>
+            <option value="audio">Audio Only (MP3)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="resSelect">Resolution</label>
+          <select id="resSelect">
+            <option value="best" selected>Best Available</option>
+            <option value="1080">1080p Full HD</option>
+            <option value="720">720p HD</option>
+            <option value="480">480p SD</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
       </div>
-    </div>
 
-    <button id="downloadBtn" type="button" class="btn-primary">Start Download</button>
+      <button id="downloadBtn" type="button" class="btn-ig">Download Now</button>
 
-    <div id="titleBox" class="meta"></div>
+      <section class="panel" aria-live="polite">
+        <div id="titleBox" class="title-line">No link inspected yet.</div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill"></div>
+        </div>
+        <div id="statusBox" class="status-line">Ready to download public Instagram videos and Reels.</div>
+        <div id="fileLinkBox"></div>
+      </section>
+    </main>
 
-    <div class="progress-wrap">
-      <div id="progressBar" class="progress-bar"></div>
-    </div>
-
-    <div id="statusBox" class="status">Ready.</div>
-    <div id="fileLinkBox"></div>
-  </main>
+    <section class="features">
+      <div class="feature-box">
+        <h3>Reels &amp; Video Posts</h3>
+        <p>Extracts available resolutions and merges streams into clean MP4 files.</p>
+      </div>
+      <div class="feature-box">
+        <h3>MP3 Audio Extraction</h3>
+        <p>Convert Reel or video soundtracks into 192 kbps MP3 audio files.</p>
+      </div>
+      <div class="feature-box">
+        <h3>Auto File Cleanup</h3>
+        <p>Temporary server files expire automatically to keep hosting lean.</p>
+      </div>
+    </section>
+  </div>
 
   <script>
     const urlInput = document.getElementById("urlInput");
@@ -231,7 +360,7 @@
 
     function setStatus(msg, type = "") {
       statusBox.textContent = msg;
-      statusBox.className = `status ${type}`.trim();
+      statusBox.className = `status-line ${type}`.trim();
     }
 
     modeSelect.addEventListener("change", () => {
@@ -243,20 +372,20 @@
         const text = await navigator.clipboard.readText();
         if (text) urlInput.value = text.trim();
       } catch {
-        setStatus("Clipboard blocked by browser. Paste manually with Ctrl+V / Cmd+V.", "err");
+        setStatus("Clipboard permission blocked. Paste with Ctrl+V or Cmd+V.", "err");
       }
     });
 
     fetchBtn.addEventListener("click", async () => {
       const url = urlInput.value.trim();
       if (!url) {
-        setStatus("Please enter a URL first.", "err");
+        setStatus("Please paste an Instagram URL first.", "err");
         return;
       }
 
       fetchBtn.disabled = true;
       downloadBtn.disabled = true;
-      setStatus("Fetching available video resolutions...");
+      setStatus("Checking available video resolutions...");
       fileLinkBox.innerHTML = "";
 
       try {
@@ -266,17 +395,17 @@
           body: JSON.stringify({ url })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed to fetch formats");
+        if (!res.ok) throw new Error(data.error || "Could not fetch video details.");
 
-        titleBox.textContent = `Title: ${data.title}`;
+        titleBox.textContent = data.title || "Instagram Media";
         resSelect.innerHTML = `<option value="best">Best Available</option>`;
-        for (const h of data.heights) {
+        for (const h of data.heights || []) {
           const opt = document.createElement("option");
           opt.value = String(h);
           opt.textContent = `${h}p`;
           resSelect.appendChild(opt);
         }
-        setStatus(`Found ${data.heights.length} available resolutions.`, "ok");
+        setStatus(`Found ${(data.heights || []).length} resolution option(s).`, "ok");
       } catch (err) {
         setStatus(err.message, "err");
       } finally {
@@ -288,7 +417,7 @@
     downloadBtn.addEventListener("click", async () => {
       const url = urlInput.value.trim();
       if (!url) {
-        setStatus("Please enter a URL first.", "err");
+        setStatus("Please paste an Instagram URL first.", "err");
         return;
       }
 
@@ -297,7 +426,7 @@
       fileLinkBox.innerHTML = "";
       downloadBtn.disabled = true;
       fetchBtn.disabled = true;
-      setStatus("Starting download job...");
+      setStatus("Starting download...");
 
       try {
         const res = await fetch("/api/download", {
@@ -310,7 +439,7 @@
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Could not start download");
+        if (!res.ok) throw new Error(data.error || "Failed to queue download.");
 
         pollJob(data.job_id);
       } catch (err) {
@@ -325,10 +454,13 @@
         try {
           const res = await fetch(`/api/status/${jobId}`);
           const job = await res.json();
-          if (!res.ok) throw new Error(job.error || "Status check failed");
+          if (!res.ok) throw new Error(job.error || "Error checking status.");
 
           progressBar.style.width = `${job.progress || 0}%`;
-          setStatus(job.message || "Processing...", job.status === "error" ? "err" : job.status === "done" ? "ok" : "");
+          setStatus(
+            job.message || "Working...",
+            job.status === "error" ? "err" : job.status === "done" ? "ok" : ""
+          );
 
           if (job.status === "done" || job.status === "error") {
             clearInterval(pollTimer);
@@ -336,7 +468,7 @@
             fetchBtn.disabled = false;
 
             if (job.status === "done" && job.filename) {
-              fileLinkBox.innerHTML = `<a class="download-link" href="/files/${encodeURIComponent(job.filename)}" download>Save "${job.filename}" to your computer</a>`;
+              fileLinkBox.innerHTML = `<a class="save-btn" href="/files/${encodeURIComponent(job.filename)}" download>Download File</a>`;
             }
           }
         } catch (err) {

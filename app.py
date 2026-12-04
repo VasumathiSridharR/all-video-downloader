@@ -49,7 +49,7 @@ def get_cookiefile_path() -> str | None:
                 return _temp_cookie_path
             try:
                 raw = base64.b64decode(YTDL_COOKIES_B64)
-                fd, path = tempfile.mkstemp(prefix="ytcookies_", suffix=".txt")
+                fd, path = tempfile.mkstemp(prefix="igcookies_", suffix=".txt")
                 with os.fdopen(fd, "wb") as f:
                     f.write(raw)
                 _temp_cookie_path = path
@@ -115,7 +115,7 @@ def get_formats():
     data = request.get_json(silent=True) or {}
     url = (data.get("url") or "").strip()
     if not is_valid_http_url(url):
-        return jsonify({"error": "Please provide a valid http or https URL."}), 400
+        return jsonify({"error": "Please enter a valid http or https Instagram link."}), 400
 
     try:
         ydl_opts = build_base_ydl_opts()
@@ -131,7 +131,7 @@ def get_formats():
             reverse=True,
         )
         return jsonify({
-            "title": info.get("title", "Unknown Title"),
+            "title": info.get("title") or info.get("description") or "Instagram Video",
             "heights": heights,
         })
     except Exception as exc:
@@ -164,7 +164,7 @@ def run_download_job(job_id: str, url: str, mode: str, resolution: str):
                     job_id,
                     status="processing",
                     progress=98,
-                    message="Merging streams / converting format...",
+                    message="Processing media file...",
                 )
 
         ydl_opts = build_base_ydl_opts()
@@ -214,7 +214,7 @@ def run_download_job(job_id: str, url: str, mode: str, resolution: str):
                 job_id,
                 status="done",
                 progress=100,
-                message="Completed! Click the link below to save the file.",
+                message="Done! Click Download File below to save.",
                 filename=rel_name,
             )
         except Exception as exc:
@@ -231,7 +231,7 @@ def start_download():
     resolution = str(data.get("resolution") or "best").strip()
 
     if not is_valid_http_url(url):
-        return jsonify({"error": "Please provide a valid http or https URL."}), 400
+        return jsonify({"error": "Please enter a valid http or https Instagram link."}), 400
     if mode not in {"video", "audio"}:
         return jsonify({"error": "Mode must be 'video' or 'audio'."}), 400
 
