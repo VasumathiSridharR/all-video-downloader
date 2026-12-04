@@ -21,6 +21,7 @@ FILE_TTL_SECONDS = int(os.environ.get("FILE_TTL_SECONDS", "900"))  # 15 minutes
 
 YTDL_COOKIES_FILE = os.environ.get("YTDL_COOKIES_FILE", "").strip()
 YTDL_COOKIES_B64 = os.environ.get("YTDL_COOKIES_B64", "").strip()
+YTDL_PROXY = os.environ.get("YTDL_PROXY", "").strip()
 
 job_semaphore = threading.Semaphore(MAX_CONCURRENT_JOBS)
 jobs: dict[str, dict] = {}
@@ -63,7 +64,10 @@ def build_base_ydl_opts() -> dict:
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
+        "source_address": "0.0.0.0",
     }
+    if YTDL_PROXY:
+        opts["proxy"] = YTDL_PROXY
     cookie_path = get_cookiefile_path()
     if cookie_path:
         opts["cookiefile"] = cookie_path
