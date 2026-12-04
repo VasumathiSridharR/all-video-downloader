@@ -5,12 +5,12 @@ import time
 import uuid
 from pathlib import Path
 from urllib.parse import urlparse
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 import yt_dlp
 
-app = Flask(__name__)
-
 BASE_DIR = Path(__file__).resolve().parent
+app = Flask(__name__, static_folder=None)
+
 DOWNLOAD_DIR = Path(os.environ.get("DOWNLOAD_DIR", BASE_DIR / "downloads"))
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -60,9 +60,9 @@ def healthz():
     return jsonify({"status": "ok"}), 200
 
 
-@app.route("/")
+@app.route("/", methods=["GET", "HEAD"])
 def index():
-    return render_template("index.html")
+    return send_from_directory(BASE_DIR, "index.html")
 
 
 @app.route("/api/formats", methods=["POST"])
