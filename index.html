@@ -279,7 +279,7 @@
     <header class="hero">
       <div class="badge"><span class="badge-dot"></span> Instagram Reels &amp; Video Saver</div>
       <h1><span class="grad-text">ReelVault</span> Instagram Downloader</h1>
-      <p>Paste a public Instagram Reel or post URL, pick your video quality or MP3 audio, and save directly to your device.</p>
+      <p>Enter a public Instagram Reel or post URL, pick your video quality or MP3 audio, and save directly to your device.</p>
     </header>
 
     <main class="card">
@@ -291,7 +291,6 @@
           placeholder="https://www.instagram.com/reel/... or /p/..."
           autocomplete="off"
         />
-        <button id="pasteBtn" type="button" class="btn-ghost">Paste</button>
         <button id="fetchBtn" type="button" class="btn-ghost">Get Qualities</button>
       </div>
 
@@ -346,7 +345,6 @@
 
   <script>
     const urlInput = document.getElementById("urlInput");
-    const pasteBtn = document.getElementById("pasteBtn");
     const fetchBtn = document.getElementById("fetchBtn");
     const modeSelect = document.getElementById("modeSelect");
     const resSelect = document.getElementById("resSelect");
@@ -367,19 +365,10 @@
       resSelect.disabled = modeSelect.value === "audio";
     });
 
-    pasteBtn.addEventListener("click", async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text) urlInput.value = text.trim();
-      } catch {
-        setStatus("Clipboard permission blocked. Paste with Ctrl+V or Cmd+V.", "err");
-      }
-    });
-
     fetchBtn.addEventListener("click", async () => {
       const url = urlInput.value.trim();
       if (!url) {
-        setStatus("Please paste an Instagram URL first.", "err");
+        setStatus("Please enter an Instagram URL first.", "err");
         return;
       }
 
@@ -417,7 +406,7 @@
     downloadBtn.addEventListener("click", async () => {
       const url = urlInput.value.trim();
       if (!url) {
-        setStatus("Please paste an Instagram URL first.", "err");
+        setStatus("Please enter an Instagram URL first.", "err");
         return;
       }
 
